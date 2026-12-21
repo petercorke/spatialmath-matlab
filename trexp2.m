@@ -18,14 +18,17 @@
 % T = TREXP2(TW) as above, but the se(2) value is expressed as a vector TW
 % (1x3).
 %
-% T = TREXP(TW, THETA) as above, but se(2) rotation of TW*THETA, the
+% T = TREXP2(TW, THETA) as above, but se(2) motion of TW*THETA, the
 % rotation part of TW must be unit norm.
 %
 % Notes::
 % - Efficient closed-form solution of the matrix exponential for arguments that are
 %   so(2) or se(2).
 % - If THETA is given then the first argument must be a unit vector or a
-%   skew-symmetric matrix from a unit vector.
+%   skew-symmetric matrix from a unit vector. A zero rotation component is
+%   also supported for pure translation.
+% - THETA can be positive, zero or negative.
+% - Twist vectors can be row or column vectors.
 %
 % References::
 % - Robotics, Vision & Control: Second Edition, P. Corke, Springer 2016; p25-26.
@@ -72,7 +75,7 @@ function T = trexp2(S, theta)
                 v = S(1:2,3);
                 skw = S(1:2,1:2);
             else
-                v = S(1:2)';
+                v = S(1:2); v = v(:);
                 skw = skew(S(3));
             end
             
@@ -102,7 +105,7 @@ function T = trexp2(S, theta)
             theta = norm(w);
             S = skew(unit(w));
         else
-            if theta < 10*eps
+            if abs(theta) < 10*eps || norm(w) < 10*eps
                 T = eye(2,2);
                 return;
             end
