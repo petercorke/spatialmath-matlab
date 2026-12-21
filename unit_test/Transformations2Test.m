@@ -412,6 +412,28 @@ function trexp2_test(tc)
     tc.verifyError( @() trexp2(eye(4,4)), 'SMTB:trexp2:badarg');
 end
 
+function trexp2_signed_rotation_test(tc)
+    for axis = [-1 1]
+        for theta = [-pi/2 -1e-8 0 pi/2]
+            expected = expm(skew(axis) * theta);
+            tc.verifyEqual(trexp2(axis, theta), expected, 'absTol', 1e-12);
+            tc.verifyEqual(trexp2(skew(axis), theta), expected, 'absTol', 1e-12);
+        end
+    end
+end
+
+function trexp2_twist_exponential_test(tc)
+    for twist = {[1 2 1], [1 2 -1], [1 2 0], [0 0 0]}
+        tw = twist{1};
+        for theta = [-pi/2 0 pi/2]
+            expected = expm(skewa(tw) * theta);
+            tc.verifyEqual(trexp2(tw, theta), expected, 'absTol', 1e-12);
+            tc.verifyEqual(trexp2(tw', theta), expected, 'absTol', 1e-12);
+            tc.verifyEqual(trexp2(skewa(tw), theta), expected, 'absTol', 1e-12);
+        end
+    end
+end
+
 function e2h_test(tc)
     P1 = [1;2];
     P2 = [1 2 3 4 5; 6 7 8 9 10];
